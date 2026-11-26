@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PJM Energy Demand · Experiment 5</title>
+<style>
+
+:root {
+  color-scheme: light;
+  --bg: #f1edf4;
+  --panel: #fff;
+  --ink: #271a35;
+  --muted: #5b4e66;
+  --edge: #dfd5e6;
+  --accent: #7233a0;
+  --rail: #291638;
+  --rail-text: #f9efff;
+  --rail-muted: #dbc8e5;
+  --rail-edge: #624771;
+  --highlight: #ecc7ff;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main {max-width:100rem;margin:auto;padding:clamp(.85rem,3vw,2.5rem)}
+#dashboard {display:grid;grid-template-columns:minmax(14rem,17.5rem) minmax(0,1fr);gap:clamp(.85rem,2vw,1.75rem);align-items:start}
+#dashboard[hidden] {display:none}
+.sidebar {
+  position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;
+  border-radius:1.15rem;padding:clamp(1rem,2vw,1.45rem);color:var(--rail-text);
+  background:linear-gradient(165deg,#402452,var(--rail) 55%);
+}
+.sidebar p,.sidebar output {color:var(--rail-muted)}
+.sidebar a {color:var(--highlight)}
+.sidebar details {border-top:1px solid var(--rail-edge);padding-top:.8rem}
+.workspace,.extras {display:grid;gap:clamp(.85rem,2vw,1.5rem);min-width:0}
+.workspace-header {
+  grid-column:1 / -1;
+  padding:clamp(1.1rem,3vw,2.1rem);
+  background:linear-gradient(115deg,#eadcf2 20%,#faf4fc);
+  border:1px solid #dfcde9;border-radius:1.15rem;
+}
+.eyebrow {color:#6a388c;font-size:.875rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+h1 {font-size:clamp(2.25rem,5.5vw,4.3rem);line-height:1.02;letter-spacing:-.055em;margin:.16em 0 .18em}
+h2 {font-size:1.2rem;line-height:1.3;margin:0 0 .65rem}
+.sidebar h2 {font-size:.95rem;margin:0 0 .5rem}
+h2[id] {scroll-margin-top:1rem}
+p {margin:.4rem 0;color:var(--muted)}
+a {color:var(--accent)}
+.card {min-width:0;padding:clamp(.9rem,2.1vw,1.5rem);background:var(--panel);border:1px solid var(--edge);border-radius:1.15rem}
+.controls,.story-panel {border-top:1px solid var(--rail-edge);padding-top:1rem;margin-top:1rem}
+.chart-menu {display:grid;gap:.26rem}
+.chart-menu h2 {grid-column:1/-1}
+.chart-menu a {
+  display:block;padding:.35rem .55rem;border-radius:.4rem;
+  color:var(--rail-text);text-decoration:none;font-size:.92rem;
+}
+.chart-menu a:hover,.chart-menu a:focus-visible {background:#563266}
+.control-line,.buttons,.legend {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.control-line {justify-content:space-between;margin:.65rem 0 .25rem}
+#timeline {display:block;width:100%;accent-color:var(--highlight);margin:.45rem 0 .75rem}
+#month {font-weight:700;font-variant-numeric:tabular-nums}
+button,select,input::file-selector-button {
+  font:inherit;color:inherit;background:var(--panel);border:1px solid var(--edge);
+  border-radius:.5rem;padding:.35rem .65rem;cursor:pointer;
+}
+.sidebar button,.sidebar select,.sidebar input::file-selector-button {
+  background:#412951;border-color:var(--rail-edge);color:var(--rail-text);
+}
+.sidebar select {color-scheme:dark;max-width:100%}
+.sidebar button[aria-pressed=true],#play {background:var(--highlight);color:#2f1639;border-color:transparent;font-weight:750}
+.sidebar .buttons button {font-size:.82rem}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.sidebar :focus-visible {outline-color:var(--highlight)}
+.legend {font-size:.875rem;color:var(--muted);margin-bottom:.5rem}
+.dot {display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.35rem}
+canvas {display:block;width:100%;height:16rem}
+#chart {height:clamp(15rem,31vw,22rem)}
+.extras {grid-template-columns:repeat(2,minmax(0,1fr))}
+.extras .wide {grid-column:1/-1}
+.table-scroll {overflow:auto;margin-top:.75rem}
+.heatmap {width:100%;border-spacing:3px;font:.8rem ui-monospace,Consolas,monospace;white-space:nowrap;text-align:center}
+.heatmap td,.heatmap th {padding:.43rem .42rem;border-radius:.23rem}
+.heatmap td {background:#f7f3f8}
+.heatmap th:first-child {position:sticky;left:0;background:var(--panel)}
+.heatmap td.current {outline:2px solid #332043;outline-offset:1px}
+details {margin-top:1rem;color:var(--rail-muted);font-size:.9rem}
+summary {cursor:pointer;font-weight:650}
+input[type=file] {display:block;max-width:100%;margin-top:.5rem}
+@media(max-width:71rem) {.extras {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:48rem) {
+  #dashboard {grid-template-columns:minmax(0,1fr)}
+  .sidebar {position:static;max-height:none}
+  .workspace-header {grid-row:1}
+  .chart-menu {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<main>
+<div id="dashboard" hidden>
+<header class="workspace-header">
+<div class="eyebrow">Experiment 5 · Electric grid</div>
+<h1>PJM Energy Demand</h1>
+<p>Compare monthly electricity demand across AEP, COMED and Dayton.</p>
+</header>
+<aside class="sidebar" aria-label="Chart navigation and controls">
+<nav class="chart-menu" aria-label="Charts in this dashboard">
+<h2>Charts</h2>
+<a href="#demand-trend">Demand trend</a>
+<a href="#monthly-heatmap">Monthly heatmap</a>
+<a href="#year-comparison">Year-over-year lines</a>
+<a href="#hourly-boxplots">Hourly box plots</a>
+</nav>
+<section class="controls" aria-label="Timeline and region">
+<h2>Playback and filter</h2>
+<div class="control-line">
+<label for="timeline">Month</label>
+<output id="month" for="timeline"></output>
+</div>
+<input type="range" id="timeline" min="0" value="0">
+<div class="control-line">
+<button id="play" type="button">Play</button>
+<label for="category">Region</label>
+<select id="category"></select>
+</div>
+<div class="control-line">
+<label for="detail-region">Detail region</label>
+<select id="detail-region"></select>
+</div>
+</section>
+<section class="story-panel">
+<h2>Explore the story</h2>
+<div class="buttons">
+<button type="button" data-chapter="start">First month</button>
+<button type="button" data-chapter="peak">Peak month</button>
+<button type="button" data-chapter="end">Latest month</button>
+</div>
+<p id="story"></p>
+</section>
+<details id="source" open>
+<summary>Dataset and methodology</summary>
+<p>Each value is the arithmetic mean of the hourly MW readings for a region within a month. The timeline uses the shared calendar-month window for the selected files and excludes partial months at their boundaries. <a href="https://www.kaggle.com/datasets/robikscube/hourly-energy-consumption">View the Kaggle dataset</a>.</p>
+<label for="files">Load extracted Kaggle CSV files</label>
+<input id="files" type="file" accept=".csv,text/csv" multiple>
+<p id="status" role="status">Choose the CSV files to begin.</p>
+</details>
+</aside>
+<div class="workspace">
+<section class="card">
+<h2 id="demand-trend" tabindex="-1">Average hourly demand (MW)</h2>
+<div id="legend" class="legend"></div>
+<canvas id="chart" role="img"></canvas>
+</section>
+<div class="extras">
+<section class="card wide">
+<h2 id="monthly-heatmap" tabindex="-1">Monthly demand by year</h2>
+<p>Average hourly demand (MW). Darker cells indicate higher demand for this region. The selected month is outlined.</p>
+<div class="table-scroll" tabindex="0"><table class="heatmap" id="energy-heat"></table></div>
+</section>
+<section class="card">
+<h2 id="year-comparison" tabindex="-1">Year-over-year demand (MW)</h2>
+<p id="seasonal-note"></p>
+<canvas id="seasonal" role="img"></canvas>
+</section>
+<section class="card">
+<h2 id="hourly-boxplots" tabindex="-1">Demand distribution by hour (MW)</h2>
+<p>Selected month. Boxes show the middle 50% of observations, lines mark medians, and whiskers span the observed minimum and maximum.</p>
+<canvas id="boxes" role="img"></canvas>
+</section>
+</div>
+</div>
+</div>
+</main>
+<script src="hourly-data.js"></script>
+<script src="charts.js"></script>
+<script>
+const kind = "energy";
+const bundled = [{"month":"2011-01","values":{"AEP":18314.494623655915,"COMED":12252.029609690444,"DAYTON":2193.521505376344}},{"month":"2011-02","values":{"AEP":17098.864583333332,"COMED":11820.212797619048,"DAYTON":2097.622023809524}},{"month":"2011-03","values":{"AEP":15819.732166890983,"COMED":11028.816958277255,"DAYTON":1933.7577388963662}},{"month":"2011-04","values":{"AEP":14130.155555555555,"COMED":10229.681944444445,"DAYTON":1703.9430555555555}},{"month":"2011-05","values":{"AEP":14457.29569892473,"COMED":10429.51747311828,"DAYTON":1782.6397849462367}},{"month":"2011-06","values":{"AEP":15926.222222222223,"COMED":12261.277777777777,"DAYTON":2037.076388888889}},{"month":"2011-07","values":{"AEP":17693.71505376344,"COMED":15012.40322580645,"DAYTON":2444.9865591397847}},{"month":"2011-08","values":{"AEP":16677.8561827957,"COMED":13534.995967741936,"DAYTON":2226.8548387096776}},{"month":"2011-09","values":{"AEP":14560.834722222222,"COMED":10989.898611111112,"DAYTON":1844.6666666666667}},{"month":"2011-10","values":{"AEP":14148.202956989247,"COMED":10290.692204301075,"DAYTON":1763.4206989247311}},{"month":"2011-11","values":{"AEP":14838.823365785815,"COMED":10602.00695410292,"DAYTON":1833.0917941585535}},{"month":"2011-12","values":{"AEP":16118.618279569893,"COMED":11264.489247311827,"DAYTON":1998.7620967741937}},{"month":"2012-01","values":{"AEP":17016.415322580644,"COMED":11569.81182795699,"DAYTON":2123.1182795698924}},{"month":"2012-02","values":{"AEP":16373.155172413793,"COMED":11299.327586206897,"DAYTON":2043.9683908045977}},{"month":"2012-03","values":{"AEP":14301.29071332436,"COMED":10485.581426648721,"DAYTON":1827.7321668909824}},{"month":"2012-04","values":{"AEP":13784.077777777778,"COMED":9846.426388888889,"DAYTON":1726.1444444444444}},{"month":"2012-05","values":{"AEP":14731.166666666666,"COMED":10904.908602150537,"DAYTON":1925.0}},{"month":"2012-06","values":{"AEP":15672.854166666666,"COMED":13174.790277777778,"DAYTON":2104.1375}},{"month":"2012-07","values":{"AEP":17299.697580645163,"COMED":15683.102150537634,"DAYTON":2412.0362903225805}},{"month":"2012-08","values":{"AEP":16161.076612903225,"COMED":13195.852150537634,"DAYTON":2160.5147849462364}},{"month":"2012-09","values":{"AEP":14155.327777777778,"COMED":11096.006944444445,"DAYTON":1834.9819444444445}},{"month":"2012-10","values":{"AEP":13887.856182795698,"COMED":10247.989247311827,"DAYTON":1780.8198924731182}},{"month":"2012-11","values":{"AEP":15228.089012517385,"COMED":10624.296244784422,"DAYTON":1894.2392211404729}},{"month":"2012-12","values":{"AEP":15605.911170928668,"COMED":11139.729838709678,"DAYTON":1946.1774193548388}},{"month":"2013-01","values":{"AEP":16755.15860215054,"COMED":11855.229838709678,"DAYTON":2120.9206989247314}},{"month":"2013-02","values":{"AEP":16946.717261904763,"COMED":11876.825892857143,"DAYTON":2138.2961309523807}},{"month":"2013-03","values":{"AEP":15973.306864064603,"COMED":11113.010767160162,"DAYTON":2002.0403768506058}},{"month":"2013-04","values":{"AEP":13795.659722222223,"COMED":10287.122222222222,"DAYTON":1776.3013888888888}},{"month":"2013-05","values":{"AEP":13926.06317204301,"COMED":10576.762096774193,"DAYTON":1817.747311827957}},{"month":"2013-06","values":{"AEP":15079.505555555555,"COMED":11581.441666666668,"DAYTON":2007.5388888888888}},{"month":"2013-07","values":{"AEP":15951.5,"COMED":13257.88440860215,"DAYTON":2134.2352150537636}},{"month":"2013-08","values":{"AEP":15360.85752688172,"COMED":12990.524193548386,"DAYTON":2110.8346774193546}},{"month":"2013-09","values":{"AEP":14114.084722222222,"COMED":11600.91111111111,"DAYTON":1905.7194444444444}},{"month":"2013-10","values":{"AEP":13597.522849462366,"COMED":10497.181451612903,"DAYTON":1824.6733870967741}},{"month":"2013-11","values":{"AEP":14942.741307371349,"COMED":10877.176634214185,"DAYTON":1955.721835883171}},{"month":"2013-12","values":{"AEP":16013.04435483871,"COMED":12048.639784946237,"DAYTON":2080.5940860215055}},{"month":"2014-01","values":{"AEP":18449.31989247312,"COMED":12864.141129032258,"DAYTON":2385.912634408602}},{"month":"2014-02","values":{"AEP":17398.46130952381,"COMED":12432.8125,"DAYTON":2279.8824404761904}},{"month":"2014-03","values":{"AEP":15756.753369272237,"COMED":11296.674293405114,"DAYTON":2027.8034993270526}},{"month":"2014-04","values":{"AEP":13338.630555555555,"COMED":10047.816666666668,"DAYTON":1745.0680555555555}},{"month":"2014-05","values":{"AEP":13533.248655913978,"COMED":10413.40188172043,"DAYTON":1812.255376344086}},{"month":"2014-06","values":{"AEP":15168.381944444445,"COMED":12169.847222222223,"DAYTON":2079.2319444444443}},{"month":"2014-07","values":{"AEP":14901.625,"COMED":12014.201612903225,"DAYTON":2003.010752688172}},{"month":"2014-08","values":{"AEP":15278.301075268817,"COMED":12739.881720430107,"DAYTON":2137.809139784946}},{"month":"2014-09","values":{"AEP":13985.101388888888,"COMED":10915.515277777778,"DAYTON":1886.6305555555555}},{"month":"2014-10","values":{"AEP":13344.77822580645,"COMED":9995.475806451614,"DAYTON":1778.9489247311828}},{"month":"2014-11","values":{"AEP":15313.690707350901,"COMED":11028.492371705965,"DAYTON":1987.9056865464634}},{"month":"2014-12","values":{"AEP":15685.189516129032,"COMED":11406.625,"DAYTON":2039.6451612903227}},{"month":"2015-01","values":{"AEP":17332.083333333332,"COMED":12030.110215053763,"DAYTON":2236.934139784946}},{"month":"2015-02","values":{"AEP":18407.07738095238,"COMED":12358.84375,"DAYTON":2351.778273809524}},{"month":"2015-03","values":{"AEP":15174.203230148049,"COMED":10766.161507402423,"DAYTON":1985.4454912516824}},{"month":"2015-04","values":{"AEP":13132.133333333333,"COMED":9825.025,"DAYTON":1732.4583333333333}},{"month":"2015-05","values":{"AEP":13750.818548387097,"COMED":10204.26747311828,"DAYTON":1845.358870967742}},{"month":"2015-06","values":{"AEP":15126.59861111111,"COMED":11385.741666666667,"DAYTON":2062.2319444444443}},{"month":"2015-07","values":{"AEP":15487.52822580645,"COMED":12667.322580645161,"DAYTON":2145.064516129032}},{"month":"2015-08","values":{"AEP":15260.602150537634,"COMED":12456.236559139785,"DAYTON":2086.940860215054}},{"month":"2015-09","values":{"AEP":14457.475,"COMED":11791.316666666668,"DAYTON":1994.8958333333333}},{"month":"2015-10","values":{"AEP":13008.870967741936,"COMED":9804.411290322581,"DAYTON":1770.4381720430108}},{"month":"2015-11","values":{"AEP":13403.0,"COMED":10164.561719833564,"DAYTON":1793.6685159500694}},{"month":"2015-12","values":{"AEP":14123.189516129032,"COMED":10756.20564516129,"DAYTON":1898.608870967742}},{"month":"2016-01","values":{"AEP":16760.747311827956,"COMED":11654.358870967742,"DAYTON":2176.0443548387098}},{"month":"2016-02","values":{"AEP":15895.386494252874,"COMED":11243.50143678161,"DAYTON":2085.1005747126437}},{"month":"2016-03","values":{"AEP":13687.551816958277,"COMED":10182.989232839838,"DAYTON":1842.0417227456257}},{"month":"2016-04","values":{"AEP":13205.677777777777,"COMED":9964.718055555555,"DAYTON":1794.8222222222223}},{"month":"2016-05","values":{"AEP":13042.350806451614,"COMED":10249.06317204301,"DAYTON":1788.40188172043}},{"month":"2016-06","values":{"AEP":15036.85,"COMED":12568.322222222223,"DAYTON":2150.641666666667}},{"month":"2016-07","values":{"AEP":16004.576612903225,"COMED":13645.56182795699,"DAYTON":2269.2137096774195}},{"month":"2016-08","values":{"AEP":16765.301075268817,"COMED":14003.869623655914,"DAYTON":2401.6276881720432}},{"month":"2016-09","values":{"AEP":14788.736111111111,"COMED":11879.829166666666,"DAYTON":2082.198611111111}},{"month":"2016-10","values":{"AEP":12805.127688172042,"COMED":9984.001344086022,"DAYTON":1788.114247311828}},{"month":"2016-11","values":{"AEP":13680.450762829403,"COMED":10064.614424410542,"DAYTON":1838.6560332871013}},{"month":"2016-12","values":{"AEP":15731.42069892473,"COMED":11717.415322580646,"DAYTON":2130.09811827957}},{"month":"2017-01","values":{"AEP":15566.197580645161,"COMED":11487.245967741936,"DAYTON":2089.5618279569894}},{"month":"2017-02","values":{"AEP":14665.684523809523,"COMED":10645.215773809523,"DAYTON":1965.3497023809523}},{"month":"2017-03","values":{"AEP":14572.872139973082,"COMED":10512.955585464333,"DAYTON":1945.0672947510095}},{"month":"2017-04","values":{"AEP":12888.327777777778,"COMED":9626.245833333332,"DAYTON":1730.3208333333334}},{"month":"2017-05","values":{"AEP":13100.915322580646,"COMED":9856.826612903225,"DAYTON":1810.896505376344}},{"month":"2017-06","values":{"AEP":14722.430555555555,"COMED":12144.290277777778,"DAYTON":2074.426388888889}},{"month":"2017-07","values":{"AEP":15658.102150537634,"COMED":12920.443548387097,"DAYTON":2168.6639784946237}},{"month":"2017-08","values":{"AEP":15040.502688172042,"COMED":11970.327956989247,"DAYTON":2120.1666666666665}},{"month":"2017-09","values":{"AEP":13812.884722222223,"COMED":11430.320833333333,"DAYTON":1905.451388888889}},{"month":"2017-10","values":{"AEP":13335.422043010753,"COMED":10040.88440860215,"DAYTON":1800.5940860215053}},{"month":"2017-11","values":{"AEP":14293.224687933425,"COMED":10455.29680998613,"DAYTON":1929.2108183079056}},{"month":"2017-12","values":{"AEP":16094.728494623656,"COMED":11402.809139784946,"DAYTON":2144.048387096774}},{"month":"2018-01","values":{"AEP":17594.875,"COMED":11892.396505376344,"DAYTON":2302.619623655914}},{"month":"2018-02","values":{"AEP":15276.66369047619,"COMED":11351.58482142857,"DAYTON":2072.0089285714284}},{"month":"2018-03","values":{"AEP":15112.578734858682,"COMED":10490.503364737551,"DAYTON":1989.028263795424}},{"month":"2018-04","values":{"AEP":13639.244444444445,"COMED":10140.466666666667,"DAYTON":1843.0791666666667}},{"month":"2018-05","values":{"AEP":14117.005376344086,"COMED":10852.911290322581,"DAYTON":1969.0604838709678}},{"month":"2018-06","values":{"AEP":15305.25,"COMED":12127.770833333334,"DAYTON":2117.9333333333334}},{"month":"2018-07","values":{"AEP":15926.622311827958,"COMED":13312.620967741936,"DAYTON":2149.510752688172}}];
+const colors = ["#7738a6", "#006a70", "#ad3a36", "#895400", "#2563a0", "#a32472"];
+const number = new Intl.NumberFormat("en", {maximumFractionDigits: kind === "bike" ? 0 : 1});
+const monthFormat = new Intl.DateTimeFormat("en", {month:"short", year:"numeric", timeZone:"UTC"});
+const formatMonth = month => monthFormat.format(new Date(month + "-01T00:00:00Z"));
+const formatValue = value => number.format(value) + (kind === "bike" ? " rentals" : " MW");
+const byId = id => document.getElementById(id);
+const slider = byId("timeline");
+const category = byId("category");
+const play = byId("play");
+const canvas = byId("chart");
+const ctx = canvas.getContext("2d");
+const chapters = Array.from(document.querySelectorAll("[data-chapter]"));
+let rows = [];
+let hourly = bundledHourly;
+let names = [];
+let index = 0;
+let timer;
+
+function splitCsv(line) {
+  return line.split(",").map(cell => cell.trim().replace(/^"|"$/g, ""));
+}
+
+function groupFiles(files) {
+  const groups = new Map();
+  const spans = [];
+  const regions = new Set();
+  for (const {name, content} of files) {
+    const [header, ...records] = content.trim().split(/\r?\n/);
+    const fields = splitCsv(header);
+    const dateIndex = fields.indexOf(kind === "bike" ? "timestamp" : "Datetime");
+    const valueIndex = kind === "bike" ? fields.indexOf("cnt") : fields.findIndex(field => /_MW$/i.test(field));
+    const weekendIndex = fields.indexOf("is_weekend");
+    if (dateIndex < 0 || valueIndex < 0 || (kind === "bike" && weekendIndex < 0)) {
+      throw new Error(name + " has unexpected CSV columns.");
+    }
+    const region = fields[valueIndex].replace(/_MW$/i, "");
+    if (kind === "energy" && regions.has(region)) throw new Error("Select one CSV per region.");
+    regions.add(region);
+    let first = "";
+    let last = "";
+    for (const record of records) {
+      const cells = splitCsv(record);
+      const date = cells[dateIndex]?.slice(0,10);
+      const raw = cells[valueIndex];
+      const value = Number(raw);
+      const weekend = cells[weekendIndex];
+      if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date) || !raw || !Number.isFinite(value)) continue;
+      if (kind === "bike" && (!weekend || ![0, 1].includes(Number(weekend)))) continue;
+      const month = date.slice(0,7);
+      const label = kind === "bike" ? (Number(weekend) === 1 ? "Weekend" : "Weekday") : region;
+      if (!first || date < first) first = date;
+      if (!last || date > last) last = date;
+      if (!groups.has(month)) groups.set(month, new Map());
+      const series = groups.get(month);
+      if (!series.has(label)) series.set(label, {sum:0,count:0});
+      const group = series.get(label);
+      group.sum += value;
+      group.count++;
+    }
+    if (!first) throw new Error(name + " contains no usable observations.");
+    spans.push({first, last});
+  }
+  return Array.from(groups).sort(([a],[b]) => a.localeCompare(b)).filter(([month]) =>
+    spans.every(({first,last}) => month + "-01" >= first && month + "-" + lastDayFor(month) <= last)
+  ).map(([month, values]) => ({month,values:Object.fromEntries(
+    Array.from(values, ([name,{sum,count}]) => [name,kind === "bike" ? sum : sum/count])
+  )}));
+}
+
+function lastDayFor(month) {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number, 0)).getUTCDate();
+}
+
+function priorMonth(month) {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number - 2, 1)).toISOString().slice(0,7);
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = undefined;
+  play.textContent = "Play";
+}
+
+function load(data) {
+  if (!data.length) throw new Error("No shared full months were found in the selected data.");
+  stop();
+  rows = data;
+  names = Array.from(new Set(rows.flatMap(row => Object.keys(row.values)))).sort();
+  category.replaceChildren(new Option("All", ""), ...names.map(name => new Option(name,name)));
+  slider.max = rows.length - 1;
+  byId("dashboard").hidden = false;
+  move(0);
+}
+
+function selectedNames() {
+  return category.value ? [category.value] : names;
+}
+
+function color(name) {
+  return colors[names.indexOf(name) % colors.length];
+}
+
+function peak(active) {
+  let winner = {value:-Infinity,index:0,name:""};
+  rows.forEach((row, at) => {
+    active.forEach(name => {
+      if (row.values[name] > winner.value) winner = {value:row.values[name],index:at,name};
+    });
+  });
+  return winner;
+}
+
+function move(at) {
+  index = at;
+  slider.value = at;
+  render();
+}
+
+function render() {
+  const row = rows[index];
+  const active = selectedNames();
+  const winner = peak(active);
+  const step = 10 ** Math.floor(Math.log10(Math.max(1, winner.value / 4)));
+  const limit = Math.max(1, Math.ceil(winner.value / (4 * step)) * 4 * step);
+  byId("month").textContent = formatMonth(row.month);
+  slider.setAttribute("aria-valuetext", formatMonth(row.month));
+  byId("legend").replaceChildren(...active.map(name => {
+    const label = document.createElement("span");
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.background = color(name);
+    label.append(dot,name);
+    return label;
+  }));
+  const current = active.filter(name => row.values[name] !== undefined)
+    .sort((a,b) => row.values[b] - row.values[a])[0];
+  let detail = "No observations for the selection in " + formatMonth(row.month) + ".";
+  if (current) {
+    const value = row.values[current];
+    const previousRow = rows[index-1];
+    const previous = previousRow?.month === priorMonth(row.month) ? previousRow.values[current] : undefined;
+    const change = previous > 0 ? ((value-previous)/previous)*100 : null;
+    detail = current + " recorded " + formatValue(value) + " in " + formatMonth(row.month) + ".";
+    if (change !== null) detail += " Month-over-month change " + (change > 0 ? "+" : "") + change.toFixed(1) + "%.";
+  }
+  detail += " The selected series reached a peak of " + formatValue(winner.value) +
+    " for " + winner.name + " in " + formatMonth(rows[winner.index].month) + ".";
+  byId("story").textContent = detail;
+  canvas.setAttribute("aria-label", "Average hourly demand (MW) through " + formatMonth(row.month) + ". " + detail);
+  for (const button of chapters) {
+    const target = {start:0,peak:winner.index,end:rows.length-1}[button.dataset.chapter];
+    button.setAttribute("aria-pressed", String(target === index));
+  }
+  draw(active, limit);
+  drawEnergyExtras(row,active);
+}
+function draw(active, limit) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  ctx.scale(pixelRatio,pixelRatio);
+  const left = Math.max(56, ctx.measureText(number.format(limit)).width + 20);
+  const right = width - 22;
+  const top = 15;
+  const bottom = height - 32;
+  const x = at => left + at * (right-left) / Math.max(1,rows.length-1);
+  const y = value => bottom - value * (bottom-top) / limit;
+  ctx.font = "12px system-ui";
+  ctx.fillStyle = "#5b4e66";
+  ctx.strokeStyle = "#dfd5e6";
+  ctx.textAlign = "right";
+  for (let tick=0; tick<=4; tick++) {
+    const value = limit * tick / 4;
+    const line = y(value);
+    ctx.beginPath();
+    ctx.moveTo(left,line);
+    ctx.lineTo(right,line);
+    ctx.stroke();
+    ctx.fillText(number.format(value),left-8,line+4);
+  }
+  ctx.textAlign = "center";
+  const tickCount = Math.min(rows.length, width < 450 ? 3 : 5);
+  for (let tick=0; tick<tickCount; tick++) {
+    const at = Math.round(tick * (rows.length-1) / Math.max(1,tickCount-1));
+    const center = Math.min(width-29,Math.max(29,x(at)));
+    ctx.fillText(formatMonth(rows[at].month),center,bottom+23);
+  }
+  ctx.beginPath();
+  ctx.moveTo(x(index),top);
+  ctx.lineTo(x(index),bottom);
+  ctx.stroke();
+  for (const name of active) {
+    ctx.strokeStyle = color(name);
+    ctx.fillStyle = color(name);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    let connected = false;
+    for (let at=0; at<=index; at++) {
+      const value = rows[at].values[name];
+      if (value === undefined) {
+        connected = false;
+        continue;
+      }
+      if (connected) ctx.lineTo(x(at),y(value));
+      else ctx.moveTo(x(at),y(value));
+      connected = true;
+    }
+    ctx.stroke();
+    const value = rows[index].values[name];
+    if (value !== undefined) {
+      ctx.beginPath();
+      ctx.arc(x(index),y(value),4,0,2*Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+play.addEventListener("click", () => {
+  if (timer !== undefined) {
+    stop();
+    return;
+  }
+  if (index === rows.length-1) move(0);
+  if (rows.length < 2) return;
+  play.textContent = "Pause";
+  timer = setInterval(() => {
+    move(index+1);
+    if (index === rows.length-1) stop();
+  }, 550);
+});
+slider.addEventListener("input", () => {
+  stop();
+  move(Number(slider.value));
+});
+category.addEventListener("change", render);
+byId("detail-region").addEventListener("change", render);
+for (const button of chapters) {
+  button.addEventListener("click", () => {
+    stop();
+    move({start:0,peak:peak(selectedNames()).index,end:rows.length-1}[button.dataset.chapter]);
+  });
+}
+window.addEventListener("resize", () => { if (rows.length) render(); });
+byId("files").addEventListener("change", async event => {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  const status = byId("status");
+  const picker = event.target;
+  picker.disabled = true;
+  status.textContent = "Reading data…";
+  try {
+    const records = await Promise.all(files.map(async file => ({name:file.name,content:await file.text()})));
+    const data = groupFiles(records);
+    const newHourly = parseHourly(records,data);
+    hourly = newHourly;
+    lastEnergyOverview = "";
+    load(data);
+    status.textContent = "Loaded " + data.length + " months from " + files.length + (files.length === 1 ? " file." : " files.");
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    picker.disabled = false;
+  }
+});
+if (bundled.length) {
+  load(bundled);
+  byId("status").textContent = "Loaded " + bundled.length + " months of bundled Kaggle data.";
+  byId("source").open = false;
+}
+</script>
+</body>
+</html>
