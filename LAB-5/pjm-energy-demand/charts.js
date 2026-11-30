@@ -1,40 +1,37 @@
+const tip = document.createElement("div");
+tip.className = "tip";
+tip.hidden = true;
+document.body.append(tip);
+
+function showTip(event, text) {
+  tip.textContent = text;
+  tip.hidden = false;
+  const gap = 14;
+  tip.style.left = Math.min(event.clientX + gap, window.innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = Math.max(8, event.clientY - tip.offsetHeight - gap) + "px";
+}
+
+window.addEventListener("scroll", () => { tip.hidden = true; }, {passive:true, capture:true});
+
+function hover(element, finder) {
+  element.addEventListener("pointermove", event => {
+    const box = element.getBoundingClientRect();
+    const text = finder(event.clientX - box.left, event.clientY - box.top, event);
+    if (text) showTip(event, text);
+    else tip.hidden = true;
+  });
+  element.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+
+// Rounds an axis maximum up so that all four tick labels are readable numbers.
+function niceMax(value) {
+  const raw = Math.max(value, 1) / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(factor => factor * power >= raw) * power;
+  return step * 4;
+}
+
 const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-function quantile(sorted, fraction) {
-  const offset = (sorted.length-1)*fraction;
-  const lower = Math.floor(offset);
-  return sorted[lower] + (sorted[Math.ceil(offset)]-sorted[lower])*(offset-lower);
-}
-
-function parseHourly(files, monthly) {
-  const included = new Set(monthly.map(row => row.month));
-  const result = {};
-  for (const {content} of files) {
-    const [header,...records] = content.trim().split(/\r?\n/);
-    const fields = splitCsv(header);
-    const dateIndex = fields.indexOf("Datetime");
-    const valueIndex = fields.findIndex(field => /_MW$/i.test(field));
-    const region = fields[valueIndex].replace(/_MW$/i,"");
-    const months = {};
-    for (const record of records) {
-      const cells = splitCsv(record);
-      const timestamp = cells[dateIndex];
-      const month = timestamp?.slice(0,7);
-      const hour = Number(timestamp?.slice(11,13));
-      const value = Number(cells[valueIndex]);
-      if (!included.has(month) || !cells[valueIndex] || !Number.isFinite(value) ||
-          !Number.isInteger(hour) || hour < 0 || hour > 23) continue;
-      const hours = (months[month] ??= Array.from({length:24}, () => []));
-      hours[hour].push(value);
-    }
-    result[region] = Object.fromEntries(Object.entries(months).map(([month,hours]) => [month,hours.map(values => {
-      if (!values.length) return null;
-      values.sort((a,b) => a-b);
-      return [0,.25,.5,.75,1].map(fraction => quantile(values,fraction));
-    })]));
-  }
-  return result;
-}
 
 function canvasSpace(id) {
   const canvas = byId(id);
@@ -135,7 +132,7 @@ function drawSeasonal(yearRows, month, region) {
   const space = canvasSpace("seasonal");
   const {chart,canvas,width} = space;
   const max = Math.max(1,...Array.from(yearRows.values()).flat().filter(Number.isFinite));
-  const {left,right,bottom,y} = demandAxes(space,Math.ceil(max/1000)*1000);
+  const {left,right,bottom,y} = demandAxes(space,niceMax(max));
   const x = at => left + at*(right-left)/11;
   const selectedYear = month.slice(0,4);
   for (let at=0; at<12; at++) {
@@ -169,18 +166,30 @@ function drawSeasonal(yearRows, month, region) {
   canvas.setAttribute("aria-label",region + " year-over-year monthly demand, with " + selectedYear + " highlighted");
 }
 
+let boxArea = null;
+
+function boxTip(px) {
+  if (!boxArea) return null;
+  const hour = Math.floor((px-boxArea.left)/boxArea.spacing);
+  const box = boxArea.hours[hour];
+  return box && String(hour).padStart(2,"0") + ":00\n" + ["Max","Upper quartile","Median","Lower quartile","Min"]
+    .map((label,at) => label + ": " + formatValue(box[4-at])).join("\n");
+}
+
 function drawBoxes(region, month) {
   const space = canvasSpace("boxes");
   const {chart,canvas,width} = space;
   const hours = hourly[region]?.[month];
+  boxArea = null;
   if (!hours?.some(Boolean)) {
     chart.fillStyle = "#5b4e66";
     chart.fillText("No hourly observations for this selection.",16,28);
     return;
   }
-  const max = Math.max(...hours.filter(Boolean).map(box => box[4]));
-  const {left,right,bottom,y} = demandAxes(space,Math.max(1,Math.ceil(max/1000)*1000));
+  const max = Object.values(hourly[region]).flat().reduce((top,box) => box ? Math.max(top,box[4]) : top,0);
+  const {left,right,bottom,y} = demandAxes(space,niceMax(max));
   const spacing = (right-left)/24;
+  boxArea = {left,spacing,hours};
   const half = spacing*.3;
   hours.forEach((box,hour) => {
     const x = left + spacing*(hour+.5);

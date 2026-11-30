@@ -5,121 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>London Bike Sharing · Experiment 5</title>
 <style>
-:root{color-scheme:dark;--bg:#111b29;--panel:#192638;--accent:#72e3e0;--ink:#eff5ff;--muted:#a8b8cb;--edge:#31455a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
-main{max-width:1130px;margin:auto;padding:clamp(1rem,5vw,4rem) clamp(1rem,4vw,3rem)}
-header{border-bottom:1px solid var(--edge);padding-bottom:1.35rem;margin-bottom:1.5rem}
-.eyebrow{color:var(--accent);font-size:.875rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1.04;letter-spacing:-.06em;margin:.22em 0}
-h2{font-size:1.15rem;margin:0 0 .75rem}p{margin:.5rem 0;color:var(--muted)}a{color:var(--accent)}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:1rem;padding:clamp(1rem,2vw,1.4rem);min-width:0}
-.controls,.buttons,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
-.controls{margin-bottom:1rem}.controls input[type=range]{flex:1 1 12rem;accent-color:var(--accent)}
-button,select,input::file-selector-button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:.5rem;padding:.45rem .75rem;cursor:pointer}
-button:hover,select:hover{border-color:var(--accent)}button[aria-pressed=true],#play{background:var(--accent);color:#131b24;border-color:transparent;font-weight:700}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-#month{min-width:8.5rem;color:var(--accent);font-weight:700}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin:1rem 0}
-canvas{display:block;width:100%;height:17rem}
-.legend{font-size:.875rem;color:var(--muted);margin-bottom:.5rem}.dot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.35rem}
-#bars{display:grid;gap:.85rem}.bar-label{display:flex;justify-content:space-between;gap:.35rem;font-size:.875rem}
-.track{height:.6rem;border-radius:.5rem;background:var(--edge);overflow:hidden}
-.fill{height:100%;border-radius:inherit;transition:width .25s ease}
-details{margin-top:1rem;color:var(--muted)}summary{cursor:pointer}input[type=file]{display:block;max-width:100%;margin-top:.5rem}
-@media(max-width:710px){.grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.fill{transition:none}}
-
-.extras{display:grid;gap:1rem;margin:1rem 0}
-.table-scroll{overflow:auto;margin-top:.75rem}
-.heatmap{width:100%;border-spacing:3px;white-space:nowrap;font-size:.8rem;text-align:center}
-.heatmap td,.heatmap th{padding:.38rem .4rem}
-.heatmap th{font-weight:650}
-
 :root{color-scheme:light;--bg:#eef5f0;--panel:#fffefa;--accent:#00695d;--ink:#173c36;--muted:#496461;--edge:#ccdcd3}
-body{background:radial-gradient(ellipse at top right,#d4eadb,transparent 53%),var(--bg)}
-header{border-bottom:4px solid #00695d}
-h1{font-family:Georgia,serif;letter-spacing:-.05em}
-.card{border-radius:1.2rem;box-shadow:0 .14rem .45rem #22463a0d}
-button[aria-pressed=true],#play{color:#fff}
-.extras{grid-template-columns:1fr}
-#bars{display:flex;align-items:end;justify-content:center;gap:clamp(1rem,5vw,3rem);min-height:14rem}
-.bar-item{width:min(7rem,44%);text-align:center}
-.bar-value{display:block;margin-bottom:.35rem;font-size:.875rem}
-.track{width:68%;height:9rem;margin:0 auto .4rem;display:flex;align-items:end;border-radius:.35rem .35rem 0 0;background:#eef4ef}
-.fill{width:100%;border-radius:.3rem .3rem 0 0}
-.heatmap th:first-child{position:sticky;left:0;background:var(--panel)}
-
-.chart-menu{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
-.chart-menu a{display:inline-block;background:var(--panel);border:1px solid var(--edge);border-radius:.4rem;padding:.35rem .7rem;font-size:.9rem;font-weight:650;text-decoration:none}
-.chart-menu a:hover{border-color:var(--accent);text-decoration:underline}
-h2[id]{scroll-margin-top:1rem}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:.875rem/1.4 system-ui,sans-serif}
+main{padding:.6rem}
+#dashboard{display:grid;gap:.6rem}
+#dashboard[hidden],[hidden]{display:none!important}
+h1{font:700 1.35rem/1.1 Georgia,serif;margin:0}
+h2{font-size:.95rem;margin:0}
+h3{display:inline;font-size:.9rem;margin:0 .4rem 0 0}
+p{display:inline;margin:0;color:var(--muted)}
+.eyebrow{color:var(--accent);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:.8rem;padding:.55rem .75rem;min-width:0}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .8rem}
+.controls label{display:flex;align-items:center;gap:.35rem;color:var(--muted)}
+.controls input[type=range]{flex:1 1 9rem;accent-color:var(--accent)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:.45rem;padding:.25rem .55rem;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+#play,.steps button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent;font-weight:700}
+#play{min-width:6rem;font-size:1rem}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#month{min-width:5rem;color:var(--accent);font-weight:700;font-size:1rem}
+.guide{display:flex;align-items:center;gap:.75rem}
+.guide-nav{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.steps{display:flex;gap:.25rem}
+.steps button{min-width:1.9rem}
+.guide-text{flex:1;min-width:0}
+.charts{display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr)}
+.chart{display:flex;flex-direction:column;gap:.25rem;height:19rem}
+.chart.heat{height:auto}
+.head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .6rem}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem;font-size:.75rem;color:var(--muted)}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.25rem}
+.plot{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#chart{cursor:pointer}
+#bars{flex:1;min-height:0;display:flex;justify-content:center;gap:1.25rem}
+.bar-item{display:flex;flex-direction:column;align-items:center;width:min(6rem,45%);font-size:.8rem}
+.track{flex:1;min-height:0;width:70%;display:flex;align-items:end;margin:.2rem 0;background:#eef4ef;border-radius:.3rem .3rem 0 0}
+.fill{width:100%;border-radius:.3rem .3rem 0 0;transition:height var(--move,.6s) ease}
+#race{position:relative;flex:1;min-height:0;overflow:hidden}
+.race-row{position:absolute;left:0;right:0;top:0;height:12.5%;display:grid;grid-template-columns:2.8rem 1fr 3rem;align-items:center;gap:.4rem;font-size:.75rem;font-variant-numeric:tabular-nums;transition:transform var(--move,.6s) ease,opacity var(--move,.6s) ease}
+.race-track{height:72%}
+.race-fill{display:block;height:100%;border-radius:0 .3rem .3rem 0;transition:width var(--move,.6s) ease}
+.race-value{font-weight:700;text-align:right}
+.table-scroll{overflow:auto}
+.heatmap{width:100%;min-width:46rem;table-layout:fixed;border-spacing:2px;font-size:.7rem;text-align:center;white-space:nowrap}
+.heatmap td,.heatmap th{padding:.1rem 0}
+.heatmap th:first-child{width:4.5rem;text-align:left;position:sticky;left:0;background:var(--panel)}
+.heatmap td{transition:background-color var(--move,.6s) ease,color var(--move,.6s) ease}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tip{position:fixed;z-index:20;pointer-events:none;max-width:17rem;padding:.45rem .65rem;border-radius:.5rem;background:#17222b;color:#fff;font:.8rem/1.45 system-ui,sans-serif;white-space:pre-line;box-shadow:0 .3rem 1rem #0004}
+#float-play{position:fixed;right:1rem;bottom:1rem;z-index:10;min-width:11rem;padding:.7rem 1.1rem;border-radius:2rem;background:var(--accent);color:#fff;border-color:#fff;font-weight:700;box-shadow:0 .3rem 1rem #0004}
+main{padding-bottom:4.5rem}
+@media(min-width:700px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.chart.heat{grid-column:1/-1}}
+@media(max-width:699px){.guide{flex-direction:column;align-items:flex-start}}
+/* Laptop and larger: the whole dashboard fits in one screen without scrolling. */
+@media(min-width:1100px) and (min-height:620px){
+  main{height:100vh;height:100dvh;padding-bottom:.6rem}
+  #dashboard{height:100%;grid-template-rows:auto auto minmax(0,1fr)}
+  .charts{min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) auto}
+  .chart{height:auto;min-height:0}
+  .trend{grid-column:span 6}.daily{grid-column:span 2}.ranking{grid-column:span 4}
+  .shape,.weather{grid-column:span 6}
+  #float-play{display:none}
+}
+@media(prefers-reduced-motion:reduce){.race-row,.race-fill,.fill,.heatmap td{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<header>
-<div class="eyebrow">Experiment 5 · Urban mobility</div>
-<h1>London Bike Sharing</h1>
-<p>Track how rental volumes changed on weekdays and weekends.</p>
-</header>
 <section id="dashboard" hidden>
-<nav class="chart-menu" aria-label="Charts in this dashboard">
-<a href="#monthly-trend">Monthly rentals</a>
-<a href="#daily-bars">Daily rental bars</a>
-<a href="#hourly-heatmap">Hourly heatmap</a>
-<a href="#temperature-scatter">Temperature scatter plot</a>
-</nav>
-<div class="controls card">
+<button id="float-play" type="button"></button>
+<header class="controls card">
+<div><div class="eyebrow">Experiment 5</div><h1>London Bike Sharing</h1></div>
 <button id="play" type="button">Play</button>
-<label for="timeline">Month</label>
-<input type="range" id="timeline" min="0" value="0">
+<input type="range" id="timeline" min="0" value="0" aria-label="Month">
 <output id="month" for="timeline"></output>
-<label for="category">Day type</label>
-<select id="category"></select>
+<label>Day type <select id="category"></select></label>
+<label>Year <select id="period"></select></label>
+<label>Speed <select id="speed"><option value="3200">0.5×</option><option value="1600" selected>1×</option><option value="800">2×</option></select></label>
+<label>Trend <select id="measure"><option value="total">Monthly total</option><option value="daily">Average per day</option></select></label>
+</header>
+<section id="guide" class="card guide" aria-label="Guided story">
+<div class="guide-nav">
+<button type="button" id="guide-prev" aria-label="Previous chapter">‹ Back</button>
+<div id="guide-steps" class="steps"></div>
+<button type="button" id="guide-next" aria-label="Next chapter">Next ›</button>
 </div>
-<div class="grid">
-<section class="card">
-<h2 id="monthly-trend" tabindex="-1">Monthly rentals</h2>
-<div id="legend" class="legend"></div>
-<canvas id="chart" role="img"></canvas>
+<div class="guide-text" aria-live="polite"><h3 id="guide-title"></h3><p id="guide-text"></p></div>
+<span id="guide-count" class="sr-only"></span>
 </section>
-<section class="card">
-<h2 id="daily-bars" tabindex="-1">Average daily rentals</h2>
-<p>Selected month, per observed day</p>
+<div class="charts">
+<section class="card chart trend" title="Animated line chart. Hover for values, click a month to open it.">
+<div class="head"><h2><span id="trend-title">Monthly rentals</span></h2><div id="legend" class="legend"></div></div>
+<div class="plot"><canvas id="chart" role="img"></canvas></div>
+</section>
+<section class="card chart daily" title="Animated bar chart: average rentals per observed day in the selected month.">
+<div class="head"><h2>Rentals per day</h2></div>
 <div id="bars" role="group" aria-label="Average daily rentals by day type"></div>
 </section>
-</div>
-
-<div class="extras">
-<section class="card">
-<h2 id="hourly-heatmap" tabindex="-1">Hourly rentals by day type</h2>
-<p>Each cell shows mean rentals at that hour in the selected month. Darker cells indicate more rentals.</p>
+<section class="card chart ranking" title="Bar chart race: the top 8 hours by mean rentals.">
+<div class="head"><h2>Busiest hours race</h2><div class="legend" id="race-legend"></div></div>
+<div id="race" role="list" aria-label="Top eight hours by mean rentals"></div>
+</section>
+<section class="card chart shape" title="Animated area chart: mean rentals across 24 hours.">
+<div class="head"><h2>Shape of the day</h2></div>
+<div class="plot"><canvas id="bike-profile" role="img"></canvas></div>
+</section>
+<section class="card chart weather" title="Animated scatter plot: each dot is one observed hour.">
+<div class="head"><h2>Temperature and rentals</h2></div>
+<div class="plot"><canvas id="bike-scatter" role="img"></canvas></div>
+</section>
+<section class="card chart heat" title="Animated heatmap: mean rentals at each hour. Darker means more.">
+<div class="head"><h2>Hourly heatmap</h2></div>
 <div class="table-scroll" tabindex="0"><table class="heatmap" id="bike-heat" aria-label="Mean hourly rentals by day type and hour"></table></div>
 </section>
-<section class="card">
-<h2 id="temperature-scatter" tabindex="-1">Temperature and rentals</h2>
-<p>Each point is one observed hour in the selected month. Colors match the day-type legend above.</p>
-<canvas id="bike-scatter" role="img"></canvas>
-</section>
 </div>
-<section class="card">
-<h2>Explore the story</h2>
-<div class="buttons">
-<button type="button" data-chapter="start">First month</button>
-<button type="button" data-chapter="peak">Peak month</button>
-<button type="button" data-chapter="end">Latest month</button>
-</div>
-<p id="story"></p>
+<p id="story" class="sr-only"></p>
 </section>
-</section>
-<details id="source" class="card" open>
-<summary>Dataset and methodology</summary>
-<p>London bike rentals, grouped by calendar month and day type. Totals use observed hourly counts and reflect the number of weekdays and weekend days in each month. The partial months at the dataset boundaries are excluded. <a href="https://www.kaggle.com/datasets/hmavrodiev/london-bike-sharing-dataset">View the Kaggle dataset</a>.</p>
-<p>Powered by TfL Open Data. Contains OS data © Crown copyright and database rights 2016. Geomni UK Map data © and database rights 2019.</p>
-<label for="files">Load extracted Kaggle CSV file</label>
-<input id="files" type="file" accept=".csv,text/csv" >
-<p id="status" role="status">Choose the CSV file to begin.</p>
-</details>
 </main>
 <script src="hourly-data.js"></script>
 <script src="charts.js"></script>
@@ -130,7 +135,7 @@ const colors = ["#b74920", "#00695d", "#a8a7ff", "#f782aa", "#71dc91", "#f2d46f"
 const number = new Intl.NumberFormat("en", {maximumFractionDigits: kind === "bike" ? 0 : 1});
 const monthFormat = new Intl.DateTimeFormat("en", {month:"short", year:"numeric", timeZone:"UTC"});
 const formatMonth = month => monthFormat.format(new Date(month + "-01T00:00:00Z"));
-const formatValue = value => number.format(value) + (kind === "bike" ? " rentals" : " MW");
+const formatValue = value => number.format(value) + (byId("measure").value === "daily" ? " rentals/day" : " rentals");
 const byId = id => document.getElementById(id);
 const slider = byId("timeline");
 const category = byId("category");
@@ -143,62 +148,31 @@ let hourly = bundledHourly;
 let names = [];
 let index = 0;
 let timer;
-
-function splitCsv(line) {
-  return line.split(",").map(cell => cell.trim().replace(/^"|"$/g, ""));
-}
-
-function groupFiles(files) {
-  const groups = new Map();
-  const spans = [];
-  const regions = new Set();
-  for (const {name, content} of files) {
-    const [header, ...records] = content.trim().split(/\r?\n/);
-    const fields = splitCsv(header);
-    const dateIndex = fields.indexOf(kind === "bike" ? "timestamp" : "Datetime");
-    const valueIndex = kind === "bike" ? fields.indexOf("cnt") : fields.findIndex(field => /_MW$/i.test(field));
-    const weekendIndex = fields.indexOf("is_weekend");
-    if (dateIndex < 0 || valueIndex < 0 || (kind === "bike" && weekendIndex < 0)) {
-      throw new Error(name + " has unexpected CSV columns.");
-    }
-    const region = fields[valueIndex].replace(/_MW$/i, "");
-    if (kind === "energy" && regions.has(region)) throw new Error("Select one CSV per region.");
-    regions.add(region);
-    let first = "";
-    let last = "";
-    for (const record of records) {
-      const cells = splitCsv(record);
-      const date = cells[dateIndex]?.slice(0,10);
-      const raw = cells[valueIndex];
-      const value = Number(raw);
-      const weekend = cells[weekendIndex];
-      if (!/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(date) || !raw || !Number.isFinite(value)) continue;
-      if (kind === "bike" && (!weekend || ![0, 1].includes(Number(weekend)))) continue;
-      const month = date.slice(0,7);
-      const label = kind === "bike" ? (Number(weekend) === 1 ? "Weekend" : "Weekday") : region;
-      if (!first || date < first) first = date;
-      if (!last || date > last) last = date;
-      if (!groups.has(month)) groups.set(month, new Map());
-      const series = groups.get(month);
-      if (!series.has(label)) series.set(label, {sum:0,count:0});
-      const group = series.get(label);
-      group.sum += value;
-      group.count++;
-    }
-    if (!first) throw new Error(name + " contains no usable observations.");
-    spans.push({first, last});
-  }
-  return Array.from(groups).sort(([a],[b]) => a.localeCompare(b)).filter(([month]) =>
-    spans.every(({first,last}) => month + "-01" >= first && month + "-" + lastDayFor(month) <= last)
-  ).map(([month, values]) => ({month,values:Object.fromEntries(
-    Array.from(values, ([name,{sum,count}]) => [name,kind === "bike" ? sum : sum/count])
-  )}));
-}
-
-function lastDayFor(month) {
-  const [year, number] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, number, 0)).getUTCDate();
-}
+let shown = 0;
+let target = 0;
+let clock = 0;
+let lo = 0;
+let hi = 0;
+let step = 0;
+let pace = 0;
+let moveTime = 1000;
+let plotArea = {left:0,right:1};
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const MUTED = '#496461', GRID = '#d7e4df', ACCENT = '#00695d';
+const story = [
+  {month:"2015-02", measure:"daily", day:"", title:"Winter starting point",
+   text:"In February 2015 an average weekday had about 21,700 rentals and a weekend day about 13,800. Weekday hours peak sharply at 08:00 and 17:00 to 18:00, while weekend riding builds around midday."},
+  {month:"2015-07", measure:"total", day:"", title:"Record weekday month",
+   text:"July 2015 had 867,167 weekday rentals, the highest monthly total for either day type. It includes 9 July, the busiest day in the data (72,504 rentals), which coincided with a London Underground strike."},
+  {month:"2015-08", measure:"daily", day:"", title:"A second strike day",
+   text:"6 August 2015, another Underground strike day, was the second busiest day (63,468 rentals). In this month the average weekend day (about 34,900) beat the average weekday (about 32,600)."},
+  {month:"2016-01", measure:"daily", day:"", title:"Deep winter",
+   text:"January 2016 weekend days averaged about 12,700 rentals. 3 January 2016 had only 4,869, the quietest day in the months shown. The scatter plot shifts towards colder temperatures and lower counts."},
+  {month:"2016-07", measure:"daily", day:"", title:"Weekends catch up",
+   text:"In July 2016 weekdays (about 37,700 a day) and weekends (about 37,400) were almost level. Compare the midday weekend hump with the two weekday commute peaks in the heatmap."},
+  {month:"2016-12", measure:"total", day:"", title:"Year on year",
+   text:"From February to December, rentals rose from 9.19 million in 2015 to 9.55 million in 2016 (about 3.9% more). The seasonal rise and fall repeated in both years."}
+];
 
 function priorMonth(month) {
   const [year, number] = month.split("-").map(Number);
@@ -206,9 +180,11 @@ function priorMonth(month) {
 }
 
 function stop() {
-  clearInterval(timer);
+  cancelAnimationFrame(timer);
   timer = undefined;
   play.textContent = "Play";
+  pace = 0;
+  shown = index;
 }
 
 function load(data) {
@@ -217,9 +193,27 @@ function load(data) {
   rows = data;
   names = Array.from(new Set(rows.flatMap(row => Object.keys(row.values)))).sort();
   category.replaceChildren(new Option("All", ""), ...names.map(name => new Option(name,name)));
-  slider.max = rows.length - 1;
+  const years = [...new Set(rows.map(row => row.month.slice(0,4)))];
+  byId("period").replaceChildren(new Option("All years", ""), ...years.map(year => new Option(year,year)));
+  setPeriod("");
+  step = 0;
+  buildGuide();
   byId("dashboard").hidden = false;
-  move(0);
+  index = 0;
+  if (availableChapters().length) showStep(0, false);
+  else move(0);
+}
+
+function metric(row, name) {
+  const value = row.values[name];
+  if (byId("measure").value !== "daily") return value;
+  const days = hourly.dayCounts[row.month]?.[name];
+  return value === undefined || !days ? undefined : value / days;
+}
+
+function applyChapter(chapter) {
+  byId("measure").value = chapter.measure;
+  category.value = chapter.day;
 }
 
 function selectedNames() {
@@ -230,29 +224,32 @@ function color(name) {
   return colors[names.indexOf(name) % colors.length];
 }
 
-function peak(active) {
-  let winner = {value:-Infinity,index:0,name:""};
-  rows.forEach((row, at) => {
-    active.forEach(name => {
-      if (row.values[name] > winner.value) winner = {value:row.values[name],index:at,name};
-    });
-  });
+function peak(active, from = lo, to = hi) {
+  let winner = {value:-Infinity,index:from,name:""};
+  for (let at=from; at<=to; at++) {
+    for (const name of active) {
+      const value = metric(rows[at],name);
+      if (value > winner.value) winner = {value,index:at,name};
+    }
+  }
   return winner;
 }
 
 function move(at) {
   index = at;
+  shown = at;
   slider.value = at;
   render();
 }
 
 function render() {
   const row = rows[index];
+  moveTime = timer === undefined ? 1000 : (pace || Number(byId("speed").value)) * .95;
+  document.documentElement.style.setProperty("--move", moveTime + "ms");
   const active = selectedNames();
   const winner = peak(active);
-  const step = 10 ** Math.floor(Math.log10(Math.max(1, winner.value / 4)));
-  const limit = Math.max(1, Math.ceil(winner.value / (4 * step)) * 4 * step);
   byId("month").textContent = formatMonth(row.month);
+  byId("trend-title").textContent = byId("measure").value === "daily" ? "Average rentals per day, by month" : "Monthly rentals";
   slider.setAttribute("aria-valuetext", formatMonth(row.month));
   byId("legend").replaceChildren(...active.map(name => {
     const label = document.createElement("span");
@@ -270,62 +267,75 @@ function render() {
     const days = hourly.dayCounts[month]?.[name];
     return days ? (values[name] ?? 0) / days : 0;
   })));
-  byId("bars").replaceChildren(...active.map(name => {
-    const value = dailyValues[name];
+  const bars = byId("bars");
+  if (bars.dataset.key !== active.join()) {
+    bars.dataset.key = active.join();
+    bars.replaceChildren(...active.map(name => {
     const item = document.createElement("div");
     item.className = "bar-item";
     const amount = document.createElement("strong");
     amount.className = "bar-value";
-    amount.textContent = value === null ? "No data" : fixed(value,0);
     const track = document.createElement("div");
     track.className = "track";
     track.setAttribute("aria-hidden","true");
     const fill = document.createElement("div");
     fill.className = "fill";
     fill.style.background = color(name);
-    fill.style.height = ((value ?? 0)/dailyMax*100) + "%";
     track.append(fill);
     item.append(amount,track,name);
     return item;
-  }));
-  const current = active.filter(name => row.values[name] !== undefined)
-    .sort((a,b) => row.values[b] - row.values[a])[0];
-  let detail = "No observations for the selection in " + formatMonth(row.month) + ".";
-  if (current) {
-    const value = row.values[current];
-    const previousRow = rows[index-1];
-    const previous = previousRow?.month === priorMonth(row.month) ? previousRow.values[current] : undefined;
-    const change = previous > 0 ? ((value-previous)/previous)*100 : null;
-    detail = current + " recorded " + formatValue(value) + " in " + formatMonth(row.month) + ".";
-    if (change !== null) detail += " Month-over-month change " + (change > 0 ? "+" : "") + change.toFixed(1) + "%.";
+    }));
   }
-  detail += " The selected series reached a peak of " + formatValue(winner.value) +
+  active.forEach((name,at) => {
+    const value = dailyValues[name];
+    bars.children[at].querySelector(".bar-value").textContent = value === null ? "No data" : fixed(value,0);
+    bars.children[at].querySelector(".fill").style.height = ((value ?? 0)/dailyMax*100) + "%";
+  });
+  const parts = active.filter(name => metric(row,name) !== undefined).map(name => {
+    const value = metric(row,name);
+    const compare = (at, label) => {
+      const other = rows.find(item => item.month === at);
+      const base = other ? metric(other,name) : undefined;
+      if (!(base > 0)) return "";
+      const change = (value-base)/base*100;
+      return ", " + (change > 0 ? "+" : "") + change.toFixed(1) + "% " + label;
+    };
+    const lastYear = (Number(row.month.slice(0,4))-1) + row.month.slice(4);
+    return name + " " + formatValue(value) + compare(priorMonth(row.month),"vs previous month") +
+      compare(lastYear,"vs a year earlier");
+  });
+  let detail = parts.length ? formatMonth(row.month) + ": " + parts.join("; ") + "." :
+    "No observations for the selection in " + formatMonth(row.month) + ".";
+  detail += " Peak in this period: " + formatValue(winner.value) +
     " for " + winner.name + " in " + formatMonth(rows[winner.index].month) + ".";
   byId("story").textContent = detail;
   canvas.setAttribute("aria-label", "Monthly rentals through " + formatMonth(row.month) + ". " + detail);
   for (const button of chapters) {
-    const target = {start:0,peak:winner.index,end:rows.length-1}[button.dataset.chapter];
+    const target = {start:lo,peak:winner.index,end:hi}[button.dataset.chapter];
     button.setAttribute("aria-pressed", String(target === index));
   }
-  draw(active, limit);
+  drawTrend();
   drawBikeExtras(row,active);
 }
-function draw(active, limit) {
+function drawTrend() {
+  const active = selectedNames();
+  const limit = niceMax(peak(active, 0, rows.length - 1).value);
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   const pixelRatio = window.devicePixelRatio || 1;
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
   ctx.scale(pixelRatio,pixelRatio);
+  ctx.font = "12px system-ui";
   const left = Math.max(56, ctx.measureText(number.format(limit)).width + 20);
   const right = width - 22;
-  const top = 15;
+  const top = 30;
   const bottom = height - 32;
-  const x = at => left + at * (right-left) / Math.max(1,rows.length-1);
+  plotArea = {left,right};
+  const x = at => left + (at-lo) * (right-left) / Math.max(1,hi-lo);
   const y = value => bottom - value * (bottom-top) / limit;
-  ctx.font = "12px system-ui";
-  ctx.fillStyle = "#496461";
-  ctx.strokeStyle = "#d7e4df";
+  ctx.fillStyle = MUTED;
+  ctx.strokeStyle = GRID;
   ctx.textAlign = "right";
   for (let tick=0; tick<=4; tick++) {
     const value = limit * tick / 4;
@@ -337,54 +347,107 @@ function draw(active, limit) {
     ctx.fillText(number.format(value),left-8,line+4);
   }
   ctx.textAlign = "center";
-  const tickCount = Math.min(rows.length, width < 450 ? 3 : 5);
+  const tickCount = Math.min(hi-lo+1, width < 450 ? 3 : 5);
   for (let tick=0; tick<tickCount; tick++) {
-    const at = Math.round(tick * (rows.length-1) / Math.max(1,tickCount-1));
+    const at = lo + Math.round(tick * (hi-lo) / Math.max(1,tickCount-1));
     const center = Math.min(width-29,Math.max(29,x(at)));
     ctx.fillText(formatMonth(rows[at].month),center,bottom+23);
   }
   ctx.beginPath();
-  ctx.moveTo(x(index),top);
-  ctx.lineTo(x(index),bottom);
+  ctx.moveTo(x(shown),top);
+  ctx.lineTo(x(shown),bottom);
   ctx.stroke();
+  // Traces a series from the start of the period up to a (fractional) month.
+  const trace = (name,end) => {
+    let connected = false;
+    let tipPoint = null;
+    ctx.beginPath();
+    for (let at=lo; at<=Math.ceil(end); at++) {
+      let position = at;
+      let value = metric(rows[at],name);
+      if (at > end) {
+        const before = metric(rows[at-1],name);
+        if (value === undefined || before === undefined) break;
+        position = end;
+        value = before + (value-before) * (end-at+1);
+      }
+      if (value === undefined) { connected = false; tipPoint = null; continue; }
+      if (connected) ctx.lineTo(x(position),y(value));
+      else ctx.moveTo(x(position),y(value));
+      connected = true;
+      tipPoint = [x(position),y(value)];
+    }
+    ctx.stroke();
+    return tipPoint;
+  };
   for (const name of active) {
     ctx.strokeStyle = color(name);
     ctx.fillStyle = color(name);
+    ctx.globalAlpha = .18;
+    ctx.lineWidth = 1.5;
+    trace(name,hi);
+    ctx.globalAlpha = 1;
     ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    let connected = false;
-    for (let at=0; at<=index; at++) {
-      const value = rows[at].values[name];
-      if (value === undefined) {
-        connected = false;
-        continue;
-      }
-      if (connected) ctx.lineTo(x(at),y(value));
-      else ctx.moveTo(x(at),y(value));
-      connected = true;
-    }
-    ctx.stroke();
-    const value = rows[index].values[name];
-    if (value !== undefined) {
+    const tipPoint = trace(name,shown);
+    if (tipPoint) {
       ctx.beginPath();
-      ctx.arc(x(index),y(value),4,0,2*Math.PI);
+      ctx.arc(...tipPoint,4,0,2*Math.PI);
       ctx.fill();
     }
   }
+  // Numbered markers show where each story chapter sits on the timeline.
+  availableChapters().forEach((chapter,i) => {
+    const at = rows.findIndex(row => row.month === chapter.month);
+    if (at < lo || at > hi) return;
+    const center = Math.min(width-10,Math.max(10,x(at)));
+    ctx.beginPath();
+    ctx.arc(center,12,9,0,2*Math.PI);
+    ctx.fillStyle = i === step ? ACCENT : "#fff";
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 1.2;
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = i === step ? "#fff" : ACCENT;
+    ctx.textAlign = "center";
+    ctx.fillText(i+1,center,16);
+  });
+}
+
+function frame(now) {
+  const speed = pace || Number(byId("speed").value);
+  // A frame timestamp can be slightly older than the click that started playback.
+  shown = Math.min(target, shown + Math.max(0, now - clock) / speed);
+  clock = Math.max(clock, now);
+  const at = Math.floor(shown + 1e-6);
+  if (at !== index) {
+    index = at;
+    slider.value = at;
+    render();
+  } else if (!reducedMotion.matches) {
+    drawTrend();
+  }
+  if (shown >= target) stop();
+  else timer = requestAnimationFrame(frame);
+}
+
+function playTo(end, ms = 0) {
+  stop();
+  pace = ms;
+  target = end;
+  shown = index;
+  clock = performance.now();
+  play.textContent = "Pause";
+  timer = requestAnimationFrame(frame);
 }
 
 play.addEventListener("click", () => {
   if (timer !== undefined) {
     stop();
+    drawTrend();
     return;
   }
-  if (index === rows.length-1) move(0);
-  if (rows.length < 2) return;
-  play.textContent = "Pause";
-  timer = setInterval(() => {
-    move(index+1);
-    if (index === rows.length-1) stop();
-  }, 550);
+  if (index >= hi) move(lo);
+  if (hi > lo) playTo(hi);
 });
 slider.addEventListener("input", () => {
   stop();
@@ -394,34 +457,99 @@ category.addEventListener("change", render);
 for (const button of chapters) {
   button.addEventListener("click", () => {
     stop();
-    move({start:0,peak:peak(selectedNames()).index,end:rows.length-1}[button.dataset.chapter]);
+    move({start:lo,peak:peak(selectedNames()).index,end:hi}[button.dataset.chapter]);
   });
 }
-window.addEventListener("resize", () => { if (rows.length) render(); });
-byId("files").addEventListener("change", async event => {
-  const files = Array.from(event.target.files);
-  if (!files.length) return;
-  const status = byId("status");
-  const picker = event.target;
-  picker.disabled = true;
-  status.textContent = "Reading data…";
-  try {
-    const records = await Promise.all(files.map(async file => ({name:file.name,content:await file.text()})));
-    const data = groupFiles(records);
-    const newHourly = parseHourly(records,data);
-    hourly = newHourly;
-    load(data);
-    status.textContent = "Loaded " + data.length + " months from " + files.length + (files.length === 1 ? " file." : " files.");
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    picker.disabled = false;
-  }
+
+function setPeriod(year) {
+  const inside = rows.map((row, at) => year && !row.month.startsWith(year) ? -1 : at).filter(at => at >= 0);
+  byId("period").value = year;
+  lo = inside[0];
+  hi = inside[inside.length - 1];
+  slider.min = lo;
+  slider.max = hi;
+}
+byId("period").addEventListener("change", event => {
+  stop();
+  setPeriod(event.target.value);
+  move(lo);
 });
+
+function monthAt(px) {
+  const {left, right} = plotArea;
+  const at = Math.round(lo + (px - left) / (right - left) * (hi - lo));
+  return Math.min(hi, Math.max(lo, at));
+}
+hover(canvas, px => {
+  const row = rows[monthAt(px)];
+  return [formatMonth(row.month), ...selectedNames().map(name =>
+    name + ": " + formatValue(metric(row, name))), "Click to open this month"].join("\n");
+});
+canvas.addEventListener("click", event => {
+  stop();
+  move(monthAt(event.clientX - canvas.getBoundingClientRect().left));
+});
+
+// Guided story. Chapters are written for the bundled data, so uploads hide it.
+function availableChapters() {
+  return story.filter(chapter => rows.some(row => row.month === chapter.month));
+}
+
+function showStep(number, animate) {
+  const list = availableChapters();
+  step = Math.min(list.length - 1, Math.max(0, number));
+  const chapter = list[step];
+  const at = rows.findIndex(row => row.month === chapter.month);
+  stop();
+  setPeriod("");
+  applyChapter(chapter);
+  byId("guide-title").textContent = chapter.title;
+  byId("guide-text").textContent = chapter.text;
+  byId("guide-count").textContent = "Chapter " + (step + 1) + " of " + list.length;
+  byId("guide-prev").disabled = step === 0;
+  byId("guide-next").disabled = step === list.length - 1;
+  Array.from(byId("guide-steps").children).forEach((button, i) =>
+    button.setAttribute("aria-pressed", String(i === step)));
+  if (animate && at > index && !reducedMotion.matches) {
+    render();
+    playTo(at, Math.min(700, 3500 / (at - index)));
+  } else {
+    move(at);
+  }
+}
+
+function buildGuide() {
+  const list = availableChapters();
+  byId("guide").hidden = !list.length;
+  byId("guide-steps").replaceChildren(...list.map((chapter, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = i + 1;
+    button.title = chapter.title;
+    button.setAttribute("aria-label", "Chapter " + (i + 1) + ": " + chapter.title);
+    button.addEventListener("click", () => showStep(i, true));
+    return button;
+  }));
+}
+byId("guide-prev").addEventListener("click", () => showStep(step - 1, true));
+byId("guide-next").addEventListener("click", () => showStep(step + 1, true));
+window.addEventListener("resize", () => { if (rows.length) render(); });
+byId("measure").addEventListener("change", render);
+hover(byId("bike-scatter"), (px,py) => scatterTip(px,py));
+hover(byId("bike-profile"), px => profileTip(px));
+// A second Play button that stays on screen. It mirrors the main one.
+const floatPlay = byId("float-play");
+function syncFloatPlay() {
+  const playing = play.textContent === "Pause";
+  floatPlay.textContent = (playing ? "❚❚ Pause · " : "▶ Play · ") + byId("month").textContent;
+}
+floatPlay.addEventListener("click", () => play.click());
+for (const id of ["play","month"]) {
+  new MutationObserver(syncFloatPlay).observe(byId(id), {childList:true,characterData:true,subtree:true});
+}
+
 if (bundled.length) {
   load(bundled);
-  byId("status").textContent = "Loaded " + bundled.length + " months of bundled Kaggle data.";
-  byId("source").open = false;
 }
 </script>
 </body>
